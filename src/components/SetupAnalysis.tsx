@@ -1,0 +1,466 @@
+import React, { useState } from 'react';
+import { Target, AlertCircle, Copy, Check, Loader2, Info, Plus, Trash2, ArrowRight } from 'lucide-react';
+import { SwotData } from '../types';
+import { motion, AnimatePresence } from 'motion/react';
+
+interface SetupAnalysisProps {
+  businessName: string;
+  setBusinessName: (val: string) => void;
+  website: string;
+  setWebsite: (val: string) => void;
+  competitors: string[];
+  setCompetitors: (val: string[]) => void;
+  swotData: SwotData | null;
+  setSwotData: (val: SwotData) => void;
+  onNext: () => void;
+}
+
+export default function SetupAnalysis({
+  businessName,
+  setBusinessName,
+  website,
+  setWebsite,
+  competitors,
+  setCompetitors,
+  swotData,
+  setSwotData,
+  onNext
+}: SetupAnalysisProps) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loadingStep, setLoadingStep] = useState('');
+  const [copiedSection, setCopiedSection] = useState<string | null>(null);
+
+  // Competitor state helper
+  const handleCompetitorChange = (index: number, value: string) => {
+    const updated = [...competitors];
+    updated[index] = value;
+    setCompetitors(updated);
+  };
+
+  const handleAddCompetitor = () => {
+    if (competitors.length < 3) {
+      setCompetitors([...competitors, '']);
+    }
+  };
+
+  const handleRemoveCompetitor = (index: number) => {
+    const updated = competitors.filter((_, i) => i !== index);
+    setCompetitors(updated.length > 0 ? updated : ['']);
+  };
+
+  const handleGenerateSwot = async () => {
+    if (!businessName.trim()) {
+      setError("Please fill in your Business Name to analyze.");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setLoadingStep("Connecting to audit engine...");
+
+    // Stagger loading messages for SaaS aesthetic
+    const intervals = [
+      setTimeout(() => setLoadingStep("Extracting website details & meta context..."), 1200),
+      setTimeout(() => setLoadingStep("Analyzing competitive landscapes..."), 2600),
+      setTimeout(() => setLoadingStep("Synthesizing strengths & weaknesses..."), 4200),
+      setTimeout(() => setLoadingStep("Formulating strategic threats and opportunities..."), 5800)
+    ];
+
+    try {
+      const response = await fetch("/api/swot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          businessName,
+          website,
+          competitors: competitors.filter(c => c.trim())
+        })
+      });
+
+      intervals.forEach(clearTimeout);
+
+      if (!response.ok) {
+        const errJson = await response.json();
+        throw new Error(errJson.error || "Failed to generate SWOT analysis.");
+      }
+
+      const data: SwotData = await response.json();
+      setSwotData(data);
+    } catch (err: any) {
+      setError(err?.message || "An unexpected error occurred during SWOT generation. Please try again.");
+    } finally {
+      intervals.forEach(clearTimeout);
+      setLoading(false);
+    }
+  };
+
+  const handleCopyText = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedSection(label);
+    setTimeout(() => setCopiedSection(null), 2000);
+  };
+
+  const handleCopyEntireSwot = () => {
+    if (!swotData) return;
+    const formattedText = `SWOT Analysis for ${businessName} (URL: ${website || 'N/A'})\n
+STRENGTHS:
+${swotData.strengths.map(s => `- ${s}`).join('\n')}
+
+WEAKNESSES:
+${swotData.weaknesses.map(w => `- ${w}`).join('\n')}
+
+OPPORTUNITIES:
+${swotData.opportunities.map(o => `- ${o}`).join('\n')}
+
+THREATS:
+${swotData.threats.map(t => `- ${t}`).join('\n')}
+
+ANALYST COMPETITIVE BRIEF:
+${swotData.competitorBrief}
+    `;
+    handleCopyText(formattedText, 'SWOT (All)');
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center pb-4 border-b border-slate-200">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Step 1: Setup & Competitive Analysis</h2>
+          <p className="text-sm text-slate-500 mt-1">Provide your business metrics to audit your position against top industry competitors.</p>
+        </div>
+        <div className="flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full border border-indigo-100">
+          <Info className="w-3.5 h-3.5" />
+          Powered by Gemini 3.5-Flash
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Side: Setup Forms */}
+        <div className="lg:col-span-4 space-y-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <span className="flex items-center justify-center bg-slate-100 text-slate-600 rounded-full w-6 h-6 text-xs">A</span>
+              Your business core info
+            </h3>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" htmlFor="business-nameInput">
+                  Business Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  id="business-nameInput"
+                  type="text"
+                  placeholder="e.g. BlueSky Organic Bakery"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  className="w-full text-sm px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl outline-none transition"
+                  maxLength={100}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" htmlFor="websiteInput">
+                  Business Website URL
+                </label>
+                <input
+                  id="websiteInput"
+                  type="url"
+                  placeholder="e.g. www.blueskybakery.com"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  className="w-full text-sm px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl outline-none transition"
+                  maxLength={150}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-slate-100">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span className="flex items-center justify-center bg-slate-100 text-slate-600 rounded-full w-6 h-6 text-xs">B</span>
+                Key Competitors
+              </h3>
+              {competitors.length < 3 && (
+                <button
+                  onClick={handleAddCompetitor}
+                  className="text-indigo-600 hover:text-indigo-700 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add
+                </button>
+              )}
+            </div>
+            
+            <p className="text-xs text-slate-400 mb-4 leading-relaxed">Enter competitor names or websites so the AI can build a direct SWOT comparison.</p>
+
+            <div className="space-y-3">
+              {competitors.map((comp, idx) => (
+                <div key={idx} className="flex gap-2 items-center">
+                  <div className="text-xs font-bold text-slate-400 shrink-0 w-4">#{idx + 1}</div>
+                  <input
+                    type="text"
+                    placeholder="e.g. www.sweetkneadsbakery.com"
+                    value={comp}
+                    onChange={(e) => handleCompetitorChange(idx, e.target.value)}
+                    className="flex-1 text-sm px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl outline-none transition"
+                    maxLength={120}
+                  />
+                  {competitors.length > 1 && (
+                    <button
+                      onClick={() => handleRemoveCompetitor(idx)}
+                      className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-slate-50 transition cursor-pointer"
+                      title="Remove competitor"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {error && (
+            <div className="p-3.5 bg-rose-50 border border-rose-100 text-rose-700 rounded-xl flex items-start gap-2.5 text-xs font-medium">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <button
+            onClick={handleGenerateSwot}
+            disabled={loading || !businessName.trim()}
+            className={`w-full py-3.5 rounded-xl font-bold text-sm tracking-wide shadow-sm shadow-indigo-600/10 active:scale-95 transition-all text-white flex justify-center items-center gap-2 cursor-pointer ${
+              loading || !businessName.trim()
+                ? 'bg-indigo-400 cursor-not-allowed'
+                : 'bg-indigo-600 hover:bg-indigo-700 shadow-md'
+            }`}
+            style={{ minHeight: '44px' }}
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Auditing...</span>
+              </>
+            ) : (
+              <>
+                <Target className="w-4 h-4" />
+                <span>Generate SWOT Analysis</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Right Side: Showcase SWOT Result */}
+        <div className="lg:col-span-8 flex flex-col min-h-[450px]">
+          <AnimatePresence mode="wait">
+            {loading ? (
+              <motion.div
+                key="loading-box"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -15 }}
+                className="flex-1 bg-white border border-slate-200 rounded-2xl shadow-sm p-8 flex flex-col justify-center items-center text-center space-y-4"
+              >
+                <div className="relative">
+                  <div className="w-16 h-16 rounded-full border-4 border-slate-100 border-t-indigo-600 animate-spin"></div>
+                  <Target className="w-6 h-6 text-indigo-600 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-bold text-lg text-slate-800">Generating Expert Analysis</h4>
+                  <p className="text-sm font-medium text-slate-400 max-w-sm animate-pulse">{loadingStep}</p>
+                </div>
+              </motion.div>
+            ) : swotData ? (
+              <motion.div
+                key="swot-box"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                className="space-y-6"
+              >
+                {/* SWOT GRID */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Strengths */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs relative hover:shadow-sm transition">
+                    <div className="flex justify-between items-center mb-4">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <h4 className="font-bold text-sm uppercase tracking-wider text-slate-800">Strengths (Internal)</h4>
+                      </div>
+                      <button
+                        onClick={() => handleCopyText(swotData.strengths.join('\n'), 'Strengths')}
+                        className="text-slate-400 hover:text-slate-600 p-1 rounded-md hover:bg-slate-50 cursor-pointer"
+                        title="Copy Strengths"
+                      >
+                        {copiedSection === 'Strengths' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    <ul className="space-y-2.5 text-sm text-slate-600 font-medium">
+                      {swotData.strengths.map((str, i) => (
+                        <li key={i} className="flex gap-2.5 items-start leading-relaxed">
+                          <span className="text-emerald-500 font-bold mt-0.5">•</span>
+                          <span>{str}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Weaknesses */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs relative hover:shadow-sm transition">
+                    <div className="flex justify-between items-center mb-4">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-3 h-3 rounded-full bg-amber-500"></span>
+                        <h4 className="font-bold text-sm uppercase tracking-wider text-slate-800">Weaknesses (Internal)</h4>
+                      </div>
+                      <button
+                        onClick={() => handleCopyText(swotData.weaknesses.join('\n'), 'Weaknesses')}
+                        className="text-slate-400 hover:text-slate-600 p-1 rounded-md hover:bg-slate-50 cursor-pointer"
+                        title="Copy Weaknesses"
+                      >
+                        {copiedSection === 'Weaknesses' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    <ul className="space-y-2.5 text-sm text-slate-600 font-medium">
+                      {swotData.weaknesses.map((weak, i) => (
+                        <li key={i} className="flex gap-2.5 items-start leading-relaxed">
+                          <span className="text-amber-500 font-bold mt-0.5">•</span>
+                          <span>{weak}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Opportunities */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs relative hover:shadow-sm transition">
+                    <div className="flex justify-between items-center mb-4">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-3 h-3 rounded-full bg-indigo-500"></span>
+                        <h4 className="font-bold text-sm uppercase tracking-wider text-slate-800">Opportunities (External)</h4>
+                      </div>
+                      <button
+                        onClick={() => handleCopyText(swotData.opportunities.join('\n'), 'Opportunities')}
+                        className="text-slate-400 hover:text-slate-600 p-1 rounded-md hover:bg-slate-50 cursor-pointer"
+                        title="Copy Opportunities"
+                      >
+                        {copiedSection === 'Opportunities' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    <ul className="space-y-2.5 text-sm text-slate-600 font-medium">
+                      {swotData.opportunities.map((opp, i) => (
+                        <li key={i} className="flex gap-2.5 items-start leading-relaxed">
+                          <span className="text-indigo-500 font-bold mt-0.5">•</span>
+                          <span>{opp}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Threats */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs relative hover:shadow-sm transition">
+                    <div className="flex justify-between items-center mb-4">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <h4 className="font-bold text-sm uppercase tracking-wider text-slate-800">Threats (External)</h4>
+                      </div>
+                      <button
+                        onClick={() => handleCopyText(swotData.threats.join('\n'), 'Threats')}
+                        className="text-slate-400 hover:text-slate-600 p-1 rounded-md hover:bg-slate-50 cursor-pointer"
+                        title="Copy Threats"
+                      >
+                        {copiedSection === 'Threats' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    <ul className="space-y-2.5 text-sm text-slate-600 font-medium">
+                      {swotData.threats.map((th, i) => (
+                        <li key={i} className="flex gap-2.5 items-start leading-relaxed">
+                          <span className="text-rose-500 font-bold mt-0.5">•</span>
+                          <span>{th}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Analyst Brief Row */}
+                <div className="bg-slate-900 text-white rounded-2xl p-6 border border-slate-800 shadow-sm relative">
+                  <div className="flex justify-between items-center mb-3">
+                    <p className="text-[10px] uppercase font-bold text-indigo-400 tracking-wider">Expert Analyst Competitive Brief</p>
+                    <button
+                      onClick={() => handleCopyText(swotData.competitorBrief, 'Competitor Brief')}
+                      className="text-slate-400 hover:text-slate-200 p-1 rounded-md hover:bg-slate-800 cursor-pointer"
+                    >
+                      {copiedSection === 'Competitor Brief' ? <Check className="w-4 h-4 text-indigo-400" /> : <Copy className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  <p className="text-sm font-medium leading-relaxed text-slate-300">
+                    {swotData.competitorBrief}
+                  </p>
+                </div>
+
+                {/* Action Row */}
+                <div className="flex flex-col sm:flex-row justify-between items-center bg-slate-100 p-4 rounded-xl border border-slate-200 gap-3">
+                  <button
+                    onClick={handleCopyEntireSwot}
+                    className="w-full sm:w-auto px-5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold text-xs tracking-wide shadow-xs flex justify-center items-center gap-2 cursor-pointer transition"
+                    style={{ minHeight: '44px' }}
+                  >
+                    {copiedSection === 'SWOT (All)' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Entire SWOT Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy Entire SWOT Analysis</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    onClick={onNext}
+                    className="w-full sm:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs tracking-wide shadow-sm flex justify-center items-center gap-2 cursor-pointer transition"
+                    style={{ minHeight: '44px' }}
+                  >
+                    <span>Proceed to Strategist</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </motion.div>
+            ) : (
+              // Initial Prompt Placeholder
+              <motion.div
+                key="empty-box"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="flex-1 border-2 border-dashed border-slate-200 rounded-3xl p-10 flex flex-col justify-center items-center text-center space-y-5 bg-white shadow-2xs"
+              >
+                <div className="bg-slate-100 p-4 rounded-2xl text-slate-400">
+                  <Target className="w-10 h-10 stroke-[1.5]" />
+                </div>
+                <div className="space-y-1.5 max-w-sm">
+                  <h4 className="font-bold text-slate-800 text-lg">SWOT & Competitor Radar</h4>
+                  <p className="text-sm text-slate-500 leading-relaxed">
+                    Fill out your business parameters on the left and trigger a comprehensive SWOT audit to pinpoint market entries.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-3 max-w-md w-full pt-4">
+                  <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-left">
+                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Audit Matrix</p>
+                    <p className="text-xs text-slate-600 font-semibold leading-relaxed">Strengths, Weaknesses, Opportunities & Threats mapped dynamically.</p>
+                  </div>
+                  <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-left">
+                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Competitor Radar</p>
+                    <p className="text-xs text-slate-600 font-semibold leading-relaxed">Formulate actionable defensive briefs based on competitor audits.</p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+}

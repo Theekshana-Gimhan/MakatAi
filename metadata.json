@@ -1,0 +1,6 @@
+{
+  "name": "AI Agency in a Box",
+  "description": "SaaS digital marketing manager and planner for SMEs powered by Gemini AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
