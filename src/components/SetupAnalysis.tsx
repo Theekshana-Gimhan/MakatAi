@@ -1,7 +1,51 @@
 import React, { useState } from 'react';
-import { Target, AlertCircle, Copy, Check, Loader2, Info, Plus, Trash2, ArrowRight } from 'lucide-react';
+import { Target, AlertCircle, Copy, Check, Loader2, Info, Plus, Trash2, ArrowRight, Sparkles } from 'lucide-react';
 import { SwotData } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
+
+interface BusinessTemplate {
+  name: string;
+  website: string;
+  competitors: string[];
+  description: string;
+  icon: string;
+  tag: string;
+}
+
+const BRAND_TEMPLATES: BusinessTemplate[] = [
+  {
+    name: "BlueSky Organic Bakery",
+    website: "https://www.blueskybakery.com",
+    competitors: ["Sweet Kneads Bakery", "Le Pain Quotidien"],
+    description: "Artisan bakery focused on specialty local flour and premium organic ingredients.",
+    icon: "🥐",
+    tag: "Local Retail"
+  },
+  {
+    name: "DocuFlow AI",
+    website: "https://www.docuflow.ai",
+    competitors: ["DocuSign", "Adobe Acrobat", "PandaDoc"],
+    description: "B2B Document workflow platform using Gemini models to automate business contracts.",
+    icon: "⚡",
+    tag: "B2B SaaS"
+  },
+  {
+    name: "EcoFit Wellness",
+    website: "https://www.ecofitwellness.com",
+    competitors: ["OrangeTheory Fitness", "Equinox", "Peloton"],
+    description: "Premium health club offering group physical coaching, group fitness, and nutrition plans.",
+    icon: "🧘",
+    tag: "Consumer Service"
+  },
+  {
+    name: "LuxeGlow Cosmetics",
+    website: "https://www.luxeglow.co",
+    competitors: ["Glossier", "Sephora Collection", "Fenty Beauty"],
+    description: "Direct-to-consumer clean organic cosmetics and beauty brand selling worldwide.",
+    icon: "🛍️",
+    tag: "E-Commerce"
+  }
+];
 
 interface SetupAnalysisProps {
   businessName: string;
@@ -138,6 +182,38 @@ ${swotData.competitorBrief}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Side: Setup Forms */}
         <div className="lg:col-span-4 space-y-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          {/* Quick-select Brand Preset */}
+          <div className="bg-[#f8fafc] border border-slate-200 p-4 rounded-xl space-y-2">
+            <p className="text-[10px] font-extrabold text-[#475569] uppercase tracking-widest flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5 text-indigo-500 fill-indigo-100 animate-pulse" />
+              Try a Brand Preset
+            </p>
+            <p className="text-[11px] text-slate-500 leading-normal">
+              Pick an industry vector to instantly fill key parameters and try the strategist workspace!
+            </p>
+            <div className="grid grid-cols-2 gap-1.5 pt-1">
+              {BRAND_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.name}
+                  type="button"
+                  onClick={() => {
+                    setBusinessName(tpl.name);
+                    setWebsite(tpl.website);
+                    setCompetitors(tpl.competitors);
+                  }}
+                  className={`px-2 py-1.5 text-left rounded-lg text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                    businessName === tpl.name
+                      ? "bg-indigo-600 border-indigo-600 text-white shadow-xs"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                  }`}
+                >
+                  <span className="text-base shrink-0 leading-none">{tpl.icon}</span>
+                  <span className="truncate block leading-tight">{tpl.name.split(' ')[0]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div>
             <h3 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
               <span className="flex items-center justify-center bg-slate-100 text-slate-600 rounded-full w-6 h-6 text-xs">A</span>
@@ -435,25 +511,58 @@ ${swotData.competitorBrief}
                 key="empty-box"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="flex-1 border-2 border-dashed border-slate-200 rounded-3xl p-10 flex flex-col justify-center items-center text-center space-y-5 bg-white shadow-2xs"
+                className="flex-1 border-2 border-dashed border-slate-200 rounded-[2rem] p-8 flex flex-col justify-center items-center text-center space-y-6 bg-white shadow-2xs"
               >
                 <div className="bg-slate-100 p-4 rounded-2xl text-slate-400">
                   <Target className="w-10 h-10 stroke-[1.5]" />
                 </div>
-                <div className="space-y-1.5 max-w-sm">
-                  <h4 className="font-bold text-slate-800 text-lg">SWOT & Competitor Radar</h4>
+                <div className="space-y-1.5 max-w-lg">
+                  <h4 className="font-bold text-slate-800 text-xl tracking-tight">SWOT & Competitor Radar</h4>
                   <p className="text-sm text-slate-500 leading-relaxed">
-                    Fill out your business parameters on the left and trigger a comprehensive SWOT audit to pinpoint market entries.
+                    Fill out your business parameters on the left, or select one of the pre-mapped demo industries below to instantly bootstrap your strategic workspace and experience the full-suite audit.
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-3 max-w-md w-full pt-4">
-                  <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-left">
-                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Audit Matrix</p>
-                    <p className="text-xs text-slate-600 font-semibold leading-relaxed">Strengths, Weaknesses, Opportunities & Threats mapped dynamically.</p>
-                  </div>
-                  <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-left">
-                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Competitor Radar</p>
-                    <p className="text-xs text-slate-600 font-semibold leading-relaxed">Formulate actionable defensive briefs based on competitor audits.</p>
+
+                <div className="w-full max-w-2xl pt-2">
+                  <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-3.5 text-center">
+                    Select a Brand Sector to Quick-Fill Setup
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {BRAND_TEMPLATES.map((tpl) => {
+                      const isSelected = businessName === tpl.name;
+                      return (
+                        <button
+                          key={tpl.name}
+                          type="button"
+                          onClick={() => {
+                            setBusinessName(tpl.name);
+                            setWebsite(tpl.website);
+                            setCompetitors(tpl.competitors);
+                          }}
+                          className={`text-left p-4 rounded-xl border transition-all cursor-pointer flex gap-3 items-start hover:scale-[1.01] hover:shadow-2xs ${
+                            isSelected
+                              ? "bg-indigo-50/40 border-indigo-500 ring-2 ring-indigo-500/25 shadow-xs"
+                              : "bg-slate-50/50 border-slate-200 hover:bg-white hover:border-indigo-200 hover:scale-[1.01]"
+                          }`}
+                        >
+                          <span className="text-2xl p-2 bg-white rounded-lg border border-slate-150 shadow-2xs shrink-0 flex items-center justify-center">
+                            {tpl.icon}
+                          </span>
+                          <div className="space-y-1 min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <h5 className="font-bold text-xs text-slate-800 truncate">{tpl.name}</h5>
+                              <span className="text-[8px] font-extrabold px-1 bg-slate-100 text-slate-500 rounded border border-slate-200 text-[8px] tracking-wide shrink-0">
+                                {tpl.tag}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 leading-normal line-clamp-2">{tpl.description}</p>
+                            <p className="text-[9px] text-[#4f46e5]/90 font-mono font-bold truncate">
+                              Competitors: {tpl.competitors.join(", ")}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </motion.div>

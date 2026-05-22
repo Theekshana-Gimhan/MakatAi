@@ -4,6 +4,44 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Google AI Studio App</title>
+    <script>
+      (function() {
+        try {
+          const originalFetch = window.fetch;
+          if (originalFetch) {
+            let currentFetch = originalFetch;
+            
+            // Safely define a getter and a setter for window.fetch
+            Object.defineProperty(window, 'fetch', {
+              get: function() {
+                return currentFetch;
+              },
+              set: function(val) {
+                console.warn('Interceptors tried to overwrite window.fetch. Overruled and handled gracefully.');
+                currentFetch = val;
+              },
+              configurable: true,
+              enumerable: true
+            });
+
+            // Safely define a getter and a setter for globalThis.fetch
+            Object.defineProperty(globalThis, 'fetch', {
+              get: function() {
+                return currentFetch;
+              },
+              set: function(val) {
+                console.warn('Interceptors tried to overwrite globalThis.fetch. Overruled and handled gracefully.');
+                currentFetch = val;
+              },
+              configurable: true,
+              enumerable: true
+            });
+          }
+        } catch (e) {
+          console.warn('Window/globalThis fetch property is read-only or non-configurable, skipping override:', e);
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
