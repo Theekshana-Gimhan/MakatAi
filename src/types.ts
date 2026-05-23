@@ -1,3 +1,99 @@
+export interface BusinessDiscoveryData {
+  businessName: string;
+  missionVision: string;
+  productsServices: string[];
+  targetAudienceDemographics: string;
+  targetAudiencePainPoints: string;
+  usp: string;
+}
+
+export interface DigitalAuditData {
+  websiteUrl: string;
+  socialHandles: {
+    facebook: string;
+    instagram: string;
+    linkedin: string;
+  };
+  selfAssessment: {
+    websitePerformance: number; // 1-5
+    contentConsistency: number; // 1-5
+    pastAdsSuccess: number; // 1-5
+  };
+}
+
+export interface GoalSettingData {
+  shortTermGoals: string[]; // Options: "Generate Leads", "Boost Sales", "Foot Traffic"
+  longTermGoals: string[]; // Options: "Brand Authority", "Market Expansion", "Retention"
+  kpiFocus: {
+    costPerLead: boolean;
+    conversionRate: boolean;
+    totalTraffic: boolean;
+  };
+}
+
+export interface CompetitorLandscapeData {
+  competitorUrls: string[]; // Up to 3 direct competitor URLs
+  competitorsBetterText: string;
+}
+
+export interface AlignmentData {
+  timeline: '30 days' | '90 days' | '6 months';
+  monthlyBudgetLKR: number; // range LKR 50,000 to LKR 2,000,000
+}
+
+export interface WizardState {
+  businessDiscovery: BusinessDiscoveryData;
+  digitalAudit: DigitalAuditData;
+  goalSetting: GoalSettingData;
+  competitorLandscape: CompetitorLandscapeData;
+  alignment: AlignmentData;
+}
+
+export interface GeneratedStrategy {
+  brandBrief: string;
+  swotAnalysis: {
+    strengths: string[];
+    weaknesses: string[];
+    opportunities: string[];
+    threats: string[];
+  };
+  actionMilestones: {
+    title: string;
+    timeframe: string;
+    priority: 'High' | 'Medium' | 'Low';
+    steps: string[];
+    deliverables: string[];
+  }[];
+  contentRoadmap: {
+    contentPillars: string[];
+    socialPostIdeas: {
+      platform: string;
+      topic: string;
+      hook: string;
+      visualBrief: string;
+    }[];
+    newsletterTemplate: {
+      subjectLine: string;
+      structure: string[];
+    };
+  };
+  competitorPlaybook: {
+    gapsIdentified: string[];
+    tacticalRecommendations: string[];
+  };
+  budgetAllocation: {
+    channel: string;
+    percentage: number;
+    estimatedCostLKR: string;
+    rationale: string;
+  }[];
+  kpiPlaybook: {
+    metric: string;
+    targetBenchmark: string;
+    trackingMethod: string;
+  }[];
+}
+
 export interface SwotData {
   strengths: string[];
   weaknesses: string[];
