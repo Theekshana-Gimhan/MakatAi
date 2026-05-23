@@ -1,38 +1,48 @@
 import React from 'react';
-import { Target, Compass, PenTool, Megaphone, Sparkles, Building2 } from 'lucide-react';
+import { Target, Compass, PenTool, Megaphone, Sparkles, Building2, TrendingUp, LogOut } from 'lucide-react';
 import { ActiveSection } from '../types';
 
 interface SidebarProps {
   activeSection: ActiveSection;
   setActiveSection: (section: ActiveSection) => void;
   businessName: string;
+  clientMode?: 'company' | 'agency';
+  onLogout: () => void;
 }
 
-export default function Sidebar({ activeSection, setActiveSection, businessName }: SidebarProps) {
+export default function Sidebar({ activeSection, setActiveSection, businessName, clientMode = 'company', onLogout }: SidebarProps) {
+  const isAgency = clientMode === 'agency';
+
   const menuItems = [
     {
       id: 'setup' as ActiveSection,
       label: 'Setup & Analysis',
       icon: Target,
-      description: 'Business SWOT & landscape'
+      description: isAgency ? 'Client SWOT & landscape' : 'Business SWOT & landscape'
     },
     {
       id: 'strategist' as ActiveSection,
       label: 'The Strategist',
       icon: Compass,
-      description: '30-day customized CMO roadmap'
+      description: isAgency ? 'Custom client CMO roadmap' : '30-day customized CMO roadmap'
     },
     {
       id: 'content' as ActiveSection,
       label: 'Content Creator',
       icon: PenTool,
-      description: 'Copywriting & social media assets'
+      description: isAgency ? 'Deliverables & copy assets' : 'Copywriting & social media assets'
     },
     {
       id: 'campaign' as ActiveSection,
-      label: 'Ad Campaign Manager',
+      label: 'Campaign Wizard',
       icon: Megaphone,
-      description: 'Meta & Google paid spend builder'
+      description: 'Meta, Google & triple setup'
+    },
+    {
+      id: 'analytics' as ActiveSection,
+      label: 'Analytics Dashboard',
+      icon: TrendingUp,
+      description: isAgency ? 'Client conversion & ROI models' : 'Real-time KPIs & conversion ROI'
     }
   ];
 
@@ -45,8 +55,12 @@ export default function Sidebar({ activeSection, setActiveSection, businessName 
             <Building2 className="w-6 h-6" id="logo-icon" />
           </div>
           <div>
-            <h1 className="font-bold text-lg tracking-tight text-white leading-none">AI Agency</h1>
-            <span className="text-xs font-semibold text-indigo-400 tracking-wider uppercase">In a Box</span>
+            <h1 className="font-bold text-lg tracking-tight text-white leading-none">
+              {isAgency ? 'AI Agency' : 'Brand Suite'}
+            </h1>
+            <span className="text-xs font-semibold text-indigo-400 tracking-wider uppercase">
+              {isAgency ? 'Portfolio Hub' : 'SME Workspace'}
+            </span>
           </div>
         </div>
       </div>
@@ -95,16 +109,30 @@ export default function Sidebar({ activeSection, setActiveSection, businessName 
       </nav>
 
       {/* Sidebar Footer */}
-      <div className="p-4 border-t border-slate-800 bg-slate-950/30">
+      <div className="p-4 border-t border-slate-800 bg-slate-950/30 space-y-3">
         <div className="p-3 bg-gradient-to-br from-indigo-950/40 to-slate-900 rounded-lg border border-slate-800/50">
           <div className="flex items-center gap-2 mb-1.5">
             <Sparkles className="w-4 h-4 text-indigo-400 shrink-0 animate-bounce" />
-            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider">SME Powerhouse</h4>
+            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider">
+              {isAgency ? 'Agency Engine' : 'SME Powerhouse'}
+            </h4>
           </div>
           <p className="text-[11px] text-slate-400 tracking-normal leading-relaxed">
-            Slick DIY SWOT strategy, content, and precision ad blueprints. Powered by intelligent market models.
+            {isAgency 
+              ? 'Multi-client strategy builder, premium copywriting copy labs, and cross-channel campaign wizards.'
+              : 'Slick DIY SWOT strategy, content, and precision ad blueprints. Powered by intelligent market models.'}
           </p>
         </div>
+
+        {/* Logout / Reset operating modes action button */}
+        <button
+          onClick={onLogout}
+          className="w-full py-2.5 px-3 bg-rose-950/30 border border-rose-900/30 hover:bg-rose-900/40 text-rose-300 hover:text-rose-100 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer"
+          style={{ minHeight: '38px' }}
+        >
+          <LogOut className="w-4 h-4 text-rose-400 shrink-0" />
+          <span>Exit / Reset Operating Mode</span>
+        </button>
       </div>
     </aside>
   );

@@ -58,4 +58,26 @@ export interface CampaignData {
   audienceTargeting: AudienceTargeting;
 }
 
-export type ActiveSection = 'setup' | 'strategist' | 'content' | 'campaign';
+export type ActiveSection = 'setup' | 'strategist' | 'content' | 'campaign' | 'analytics';
+
+export interface ClientProfile {
+  id: string;
+  businessName: string;
+  website: string;
+  competitors: string[];
+  primaryGoal: string;
+  budget: string;
+  targetPlatform: string;
+  
+  // Discovery questionnaire fields
+  industry: string;
+  brandVoice: string;
+  offerings: string;
+  painPoints: string;
+  
+  // Output states
+  swotData: SwotData | null;
+  strategyData: StrategyData | null;
+  contentData: ContentData | null;
+  campaignData: CampaignData | null;
+}

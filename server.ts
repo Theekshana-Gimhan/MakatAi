@@ -45,14 +45,22 @@ async function startServer() {
   // SWOT Analysis Endpoint
   app.post("/api/swot", async (req, res) => {
     try {
-      const { businessName, website, competitors } = req.body;
+      const { businessName, website, competitors, industry, brandVoice, offerings, painPoints } = req.body;
       if (!businessName) {
         return res.status(400).json({ error: "Business name is required." });
       }
 
       const client = getGeminiClient();
-      const prompt = `You are an expert market analyst. Generate a detailed SWOT analysis (Strengths, Weaknesses, Opportunities, Threats) comparing the business '${businessName}' (website: ${website || 'Not provided'}) to its competitors: ${competitors ? competitors.filter(Boolean).join(", ") : 'none specified'}. 
-Make sure Strengths and Weaknesses compare physical/strategic traits, and Opportunities and Threats reflect external market dynamics. Finally, write an expert competitor brief comparing the user's business to the named competitors.`;
+      const prompt = `You are an expert market analyst. Generate a detailed SWOT analysis (Strengths, Weaknesses, Opportunities, Threats) comparing the business '${businessName}' to its competitors: ${competitors ? competitors.filter(Boolean).join(", ") : 'none specified'}. 
+
+BUSINESS ONBOARDING DETAILS:
+- Website: ${website || 'Not provided'}
+- Industry Sector: ${industry || 'Not specified'}
+- Brand/Tone Voice: ${brandVoice || 'Not specified'}
+- Core Offerings/Specialization: ${offerings || 'Not specified'}
+- Core Market Pain Points: ${painPoints || 'Not specified'}
+
+Make sure Strengths and Weaknesses compare physical/strategic traits reflecting their core offerings, and Opportunities and Threats reflect external market dynamics in the '${industry || 'specified'}' sector. Finally, write an expert competitor brief comparing the user's business to the named competitors.`;
 
       const response = await client.models.generateContent({
         model: "gemini-3.5-flash",

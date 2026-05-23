@@ -12,6 +12,7 @@ interface TheStrategistProps {
   strategyData: StrategyData | null;
   setStrategyData: (val: StrategyData) => void;
   onNext: () => void;
+  clientMode?: 'company' | 'agency';
 }
 
 export default function TheStrategist({
@@ -22,8 +23,10 @@ export default function TheStrategist({
   setPrimaryGoal,
   strategyData,
   setStrategyData,
-  onNext
+  onNext,
+  clientMode = 'company'
 }: TheStrategistProps) {
+  const isAgency = clientMode === 'agency';
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadingStep, setLoadingStep] = useState('');
@@ -123,8 +126,14 @@ export default function TheStrategist({
     <div className="space-y-6">
       <div className="flex justify-between items-center pb-4 border-b border-slate-200">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Step 2: The Strategist</h2>
-          <p className="text-sm text-slate-500 mt-1">Formulate a tailored, step-by-step 30-day CMO roadmap engineered for your specific growth model.</p>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+            {isAgency ? 'Step 2: Client CMO Roadmap Strategist' : 'Step 2: The Brand Strategist'}
+          </h2>
+          <p className="text-sm text-slate-500 mt-1 flex-wrap">
+            {isAgency 
+              ? `Formulate a comprehensive, step-by-step 30-day Growth Roadmap tailored for client: ${businessName}.`
+              : 'Formulate a tailored, step-by-step 30-day CMO roadmap engineered for your specific growth model.'}
+          </p>
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full border border-indigo-100">
           <Activity className="w-3.5 h-3.5 animate-pulse" />

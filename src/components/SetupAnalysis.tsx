@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Target, AlertCircle, Copy, Check, Loader2, Info, Plus, Trash2, ArrowRight, Sparkles } from 'lucide-react';
+import { Target, AlertCircle, Copy, Check, Loader2, Info, Plus, Trash2, ArrowRight, Sparkles, Users, User } from 'lucide-react';
 import { SwotData } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -10,6 +10,10 @@ interface BusinessTemplate {
   description: string;
   icon: string;
   tag: string;
+  industry: string;
+  brandVoice: string;
+  offerings: string;
+  painPoints: string;
 }
 
 const BRAND_TEMPLATES: BusinessTemplate[] = [
@@ -19,7 +23,11 @@ const BRAND_TEMPLATES: BusinessTemplate[] = [
     competitors: ["Sweet Kneads Bakery", "Le Pain Quotidien"],
     description: "Artisan bakery focused on specialty local flour and premium organic ingredients.",
     icon: "🥐",
-    tag: "Local Retail"
+    tag: "Local Retail",
+    industry: "Local Retail",
+    brandVoice: "Friendly & Warm",
+    offerings: "Artisan organic sourdough, handmade vegan pastries, and custom weekend event catering",
+    painPoints: "Low weekday storefront walk-ins, rising butter costs, and poor social media customer retention"
   },
   {
     name: "DocuFlow AI",
@@ -27,7 +35,11 @@ const BRAND_TEMPLATES: BusinessTemplate[] = [
     competitors: ["DocuSign", "Adobe Acrobat", "PandaDoc"],
     description: "B2B Document workflow platform using Gemini models to automate business contracts.",
     icon: "⚡",
-    tag: "B2B SaaS"
+    tag: "B2B SaaS",
+    industry: "B2B SaaS",
+    brandVoice: "Technical & Precise",
+    offerings: "Next-gen enterprise contract templates and AI-powered metadata tagging and extraction",
+    painPoints: "Aggressive generic competitor bidding on key AdWords and highly technical product onboarding"
   },
   {
     name: "EcoFit Wellness",
@@ -35,7 +47,11 @@ const BRAND_TEMPLATES: BusinessTemplate[] = [
     competitors: ["OrangeTheory Fitness", "Equinox", "Peloton"],
     description: "Premium health club offering group physical coaching, group fitness, and nutrition plans.",
     icon: "🧘",
-    tag: "Consumer Service"
+    tag: "Consumer Service",
+    industry: "Consumer Service",
+    brandVoice: "Bold & Witty",
+    offerings: "Small-class functional high-intensity training paired with personalized weekly macro meal planning",
+    painPoints: "Low Facebook ads landing page conversion rate and elevated summer membership attrition"
   },
   {
     name: "LuxeGlow Cosmetics",
@@ -43,7 +59,11 @@ const BRAND_TEMPLATES: BusinessTemplate[] = [
     competitors: ["Glossier", "Sephora Collection", "Fenty Beauty"],
     description: "Direct-to-consumer clean organic cosmetics and beauty brand selling worldwide.",
     icon: "🛍️",
-    tag: "E-Commerce"
+    tag: "E-Commerce",
+    industry: "E-Commerce",
+    brandVoice: "Elegant & Aesthetic",
+    offerings: "Dermatologist-tested certified vegan facial serums and organic highlights in recyclable packaging",
+    painPoints: "Ineffective Instagram influencer matching and high cart abandonment rates of first-time site visitors"
   }
 ];
 
@@ -54,9 +74,21 @@ interface SetupAnalysisProps {
   setWebsite: (val: string) => void;
   competitors: string[];
   setCompetitors: (val: string[]) => void;
+  
+  // Discovery Questionnaire
+  industry: string;
+  setIndustry: (val: string) => void;
+  brandVoice: string;
+  setBrandVoice: (val: string) => void;
+  offerings: string;
+  setOfferings: (val: string) => void;
+  painPoints: string;
+  setPainPoints: (val: string) => void;
+
   swotData: SwotData | null;
   setSwotData: (val: SwotData) => void;
   onNext: () => void;
+  clientMode?: 'company' | 'agency';
 }
 
 export default function SetupAnalysis({
@@ -66,10 +98,22 @@ export default function SetupAnalysis({
   setWebsite,
   competitors,
   setCompetitors,
+
+  industry,
+  setIndustry,
+  brandVoice,
+  setBrandVoice,
+  offerings,
+  setOfferings,
+  painPoints,
+  setPainPoints,
+
   swotData,
   setSwotData,
-  onNext
+  onNext,
+  clientMode = 'company'
 }: SetupAnalysisProps) {
+  const isAgency = clientMode === 'agency';
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadingStep, setLoadingStep] = useState('');
@@ -118,7 +162,11 @@ export default function SetupAnalysis({
         body: JSON.stringify({
           businessName,
           website,
-          competitors: competitors.filter(c => c.trim())
+          competitors: competitors.filter(c => c.trim()),
+          industry,
+          brandVoice,
+          offerings,
+          painPoints
         })
       });
 
@@ -170,8 +218,14 @@ ${swotData.competitorBrief}
     <div className="space-y-6">
       <div className="flex justify-between items-center pb-4 border-b border-slate-200">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Step 1: Setup & Competitive Analysis</h2>
-          <p className="text-sm text-slate-500 mt-1">Provide your business metrics to audit your position against top industry competitors.</p>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+            {isAgency ? 'Step 1: Client Account Onboarding & SWOT' : 'Step 1: Brand Setup & Competitive SWOT'}
+          </h2>
+          <p className="text-sm text-slate-500 mt-1">
+            {isAgency 
+              ? `Formulating positions & competitor landscapes for active client: ${businessName || 'Selected Brand'}.` 
+              : 'Provide your business metrics to audit your position against top industry competitors.'}
+          </p>
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full border border-indigo-100">
           <Info className="w-3.5 h-3.5" />
@@ -182,6 +236,53 @@ ${swotData.competitorBrief}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Side: Setup Forms */}
         <div className="lg:col-span-4 space-y-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          {isAgency ? (
+            <div className="flex items-center gap-2 p-3 bg-indigo-50 border border-indigo-100 rounded-xl text-indigo-800">
+              <Users className="w-4 h-4 text-indigo-600 shrink-0" />
+              <div className="text-[11px] font-bold uppercase tracking-wider leading-none">
+                <span>Multi-Client Agency Account</span>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700">
+              <User className="w-4 h-4 text-slate-500 shrink-0" />
+              <div className="text-[11px] font-bold uppercase tracking-wider leading-none">
+                <span>Single-Brand Workspace</span>
+              </div>
+            </div>
+          )}
+
+          {/* Dynamic Onboarding Completeness Meter */}
+          {(() => {
+            let score = 0;
+            if (businessName.trim()) score += 25;
+            if (competitors.some(c => c.trim())) score += 25;
+            if (industry.trim() && brandVoice.trim()) score += 25;
+            if (swotData) score += 25;
+            
+            return (
+              <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-2">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-extrabold text-slate-700 uppercase tracking-widest">Onboarding Progress</span>
+                  <span className="font-bold text-indigo-600 font-mono">{score}%</span>
+                </div>
+                <div className="w-full h-2 bg-slate-200/75 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 transition-all duration-500 rounded-full" 
+                    style={{ width: `${score}%` }}
+                  ></div>
+                </div>
+                <p className="text-[10px] text-slate-500 font-medium leading-normal">
+                  {score === 0 && "👋 Enter your business name to kick off onboarding!"}
+                  {score === 25 && "🔍 Add competitors or click a quick-fill brand preset below!"}
+                  {score === 50 && "✍️ Fill out the Section C Discovery Questionnaire to personalize marketing!"}
+                  {score === 75 && "🎯 Section setup complete. Trigger SWOT Analysis below!"}
+                  {score === 100 && "💪 Elite SWOT analysis prepped. Proceed to Step 2!"}
+                </p>
+              </div>
+            );
+          })()}
+
           {/* Quick-select Brand Preset */}
           <div className="bg-[#f8fafc] border border-slate-200 p-4 rounded-xl space-y-2">
             <p className="text-[10px] font-extrabold text-[#475569] uppercase tracking-widest flex items-center gap-1">
@@ -200,6 +301,10 @@ ${swotData.competitorBrief}
                     setBusinessName(tpl.name);
                     setWebsite(tpl.website);
                     setCompetitors(tpl.competitors);
+                    setIndustry(tpl.industry);
+                    setBrandVoice(tpl.brandVoice);
+                    setOfferings(tpl.offerings);
+                    setPainPoints(tpl.painPoints);
                   }}
                   className={`px-2 py-1.5 text-left rounded-lg text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
                     businessName === tpl.name
@@ -294,6 +399,86 @@ ${swotData.competitorBrief}
                   )}
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Section C: Discovery Questionnaire */}
+          <div className="pt-4 border-t border-slate-100 space-y-3.5">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span className="flex items-center justify-center bg-slate-100 text-slate-600 rounded-full w-6 h-6 text-xs">C</span>
+              Discovery Questionnaire
+            </h3>
+            <p className="text-xs text-slate-400 leading-normal">
+              Self-guided discovery profile to customize SWOT algorithms, week plans, and copy drafts.
+            </p>
+
+            <div className="space-y-4">
+              {/* Industry Select */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" htmlFor="industry-select">
+                  Industry Sector
+                </label>
+                <select
+                  id="industry-select"
+                  value={industry}
+                  onChange={(e) => setIndustry(e.target.value)}
+                  className="w-full text-sm px-3 py-2.5 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl outline-none transition text-slate-700 font-semibold cursor-pointer"
+                >
+                  <option value="">Select Vertical...</option>
+                  <option value="Local Retail">Local Retail / Shop</option>
+                  <option value="B2B SaaS">B2B SaaS / Product</option>
+                  <option value="Consumer Service">Consumer Service</option>
+                  <option value="E-Commerce">E-Commerce Brand</option>
+                  <option value="Healthcare & Wellness">Healthcare & Wellness</option>
+                </select>
+              </div>
+
+              {/* Brand Voice Select */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" htmlFor="brandVoice-select">
+                  Brand Tone & Voice Style
+                </label>
+                <select
+                  id="brandVoice-select"
+                  value={brandVoice}
+                  onChange={(e) => setBrandVoice(e.target.value)}
+                  className="w-full text-sm px-3 py-2.5 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl outline-none transition text-slate-700 font-semibold cursor-pointer"
+                >
+                  <option value="">Select Voice Style...</option>
+                  <option value="Friendly & Warm">Friendly & Warm</option>
+                  <option value="Technical & Precise">Technical & Precise</option>
+                  <option value="Bold & Witty">Bold & Witty</option>
+                  <option value="Elegant & Aesthetic">Elegant & Aesthetic</option>
+                </select>
+              </div>
+
+              {/* Offerings Statement */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" htmlFor="offerings-textarea">
+                  Core Offerings & Niche focus
+                </label>
+                <textarea
+                  id="offerings-textarea"
+                  placeholder="e.g. sourdough bread using local grains, LLM integrations..."
+                  value={offerings}
+                  onChange={(e) => setOfferings(e.target.value)}
+                  className="w-full text-xs px-3 py-2 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl outline-none transition h-16 resize-none font-medium leading-relaxed"
+                />
+              </div>
+
+              {/* Business Pain Points */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" htmlFor="painPoints-textarea">
+                  Active Business Pain Points
+                </label>
+                <textarea
+                  id="painPoints-textarea"
+                  placeholder="e.g. zero weekday retention, $2 Google CPC leads..."
+                  value={painPoints}
+                  onChange={(e) => setPainPoints(e.target.value)}
+                  className="w-full text-xs px-3 py-2 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl outline-none transition h-16 resize-none font-medium leading-relaxed"
+                />
+              </div>
             </div>
           </div>
 
@@ -538,6 +723,10 @@ ${swotData.competitorBrief}
                             setBusinessName(tpl.name);
                             setWebsite(tpl.website);
                             setCompetitors(tpl.competitors);
+                            setIndustry(tpl.industry);
+                            setBrandVoice(tpl.brandVoice);
+                            setOfferings(tpl.offerings);
+                            setPainPoints(tpl.painPoints);
                           }}
                           className={`text-left p-4 rounded-xl border transition-all cursor-pointer flex gap-3 items-start hover:scale-[1.01] hover:shadow-2xs ${
                             isSelected
